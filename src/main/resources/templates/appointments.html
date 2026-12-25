@@ -1,37 +1,98 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Appointments & Queue', ~{::section})}">
-<section>
-  <div class="card">
-    <h3>Conflict-Checked Booking</h3>
-    <form method="post" th:action="@{/api/appointments}" hx-post="/api/appointments" hx-target="#queue-body" hx-swap="outerHTML" class="form-grid">
-      <label>Patient ID <input type="text" name="patientId" required></label>
-      <label>Doctor ID <input type="text" name="doctorId" required></label>
-      <label>Slot Start <input type="datetime-local" name="startTime" required></label>
-      <label>Priority
-        <select name="priority"><option value="NORMAL">NORMAL</option><option value="URGENT">URGENT</option></select>
-      </label>
-      <button class="btn" type="submit">Book Slot</button>
-    </form>
-  </div>
-  <div class="card">
-    <h3>Live OPD Queue</h3>
-    <table>
-      <thead><tr><th>Queue #</th><th>Patient</th><th>Doctor</th><th>Slot</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody id="queue-body" th:fragment="queueRows">
-        <tr th:each="appt : ${appointments}">
-          <td th:text="${appt.queuePosition}">1</td>
-          <td th:text="${appt.patientName}">—</td>
-          <td th:text="${appt.doctorName}">—</td>
-          <td th:text="${appt.slotTime}">—</td>
-          <td><span class="badge badge-amber" th:text="${appt.status}">WAITING</span></td>
-          <td>
-            <form method="post" th:action="@{/api/appointments/{id}/cancel(id=${appt.id})}" style="display:inline;">
-              <button class="btn btn-outline" type="submit">Cancel</button>
-            </form>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediTrack — Appointments</title>
+  <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+  <div th:replace="~{fragments :: topbar('appointments')}"></div>
+
+  <main class="page-wrap">
+    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+    <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Book Appointment</h2>
+        <form class="stack" th:action="@{/appointments}" method="post">
+          <label>Appointment ID (APP-YYYY-NNN)
+            <input type="text" name="appointmentId" placeholder="APP-2026-001" required>
+          </label>
+          <label>Patient ID
+            <input type="text" name="patientId" placeholder="TG-2026-001" required>
+          </label>
+          <label>Doctor ID
+            <input type="text" name="doctorId" placeholder="DOC-001" required>
+          </label>
+          <label>Date (YYYY-MM-DD)
+            <input type="date" name="date" required>
+          </label>
+          <label>Time (HH:MM, 24-hour)
+            <input type="time" name="time" required>
+          </label>
+          <button type="submit" class="btn">Book Appointment</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Check Doctor Availability</h2>
+        <form class="stack" th:action="@{/appointments/check}" method="get">
+          <label>Doctor ID
+            <input type="text" name="doctorId" placeholder="DOC-001" required>
+          </label>
+          <label>Date (YYYY-MM-DD)
+            <input type="date" name="date" required>
+          </label>
+          <label>Time (HH:MM)
+            <input type="time" name="time" required>
+          </label>
+          <button type="submit" class="btn">Check Availability</button>
+        </form>
+
+        <hr class="divider">
+
+        <form class="stack" th:action="@{/appointments}" method="get">
+          <label>Search Appointment by ID
+            <div class="inline-search">
+              <input type="text" name="searchId" placeholder="APP-2026-001">
+              <button type="submit" class="btn">Search</button>
+            </div>
+          </label>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Ordered Scheduled Appointment Queue</h2>
+      <p class="muted" th:if="${#lists.isEmpty(appointments)}">No scheduled appointments in the queue.</p>
+      <table th:if="${!#lists.isEmpty(appointments)}">
+        <thead>
+          <tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="a : ${appointments}">
+            <td th:text="${a.appointmentId}"></td>
+            <td th:text="${a.patientId}"></td>
+            <td th:text="${a.doctorId}"></td>
+            <td th:text="${a.date}"></td>
+            <td th:text="${a.time}"></td>
+            <td>
+              <span class="badge"
+                    th:classappend="${a.status == 'Cancelled'} ? 'badge-red' : 'badge-green'"
+                    th:text="${a.status}"></span>
+            </td>
+            <td>
+              <form th:if="${a.status != 'Cancelled'}" th:action="@{/appointments/cancel}" method="post" style="display:inline;">
+                <input type="hidden" name="appointmentId" th:value="${a.appointmentId}">
+                <button type="submit" class="btn btn-danger" style="padding:0.3rem 0.65rem;font-size:0.8rem;">Cancel</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
 </html>
