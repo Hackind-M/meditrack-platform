@@ -1,24 +1,131 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Medical Records (SOAP)', ~{::section})}">
-<section class="grid-2">
-  <div class="card">
-    <h3>New SOAP Note</h3>
-    <form method="post" th:action="@{/api/records}" class="form-grid" style="grid-template-columns:1fr;">
-      <label>Patient ID <input type="text" name="patientId" required></label>
-      <label>Subjective <textarea name="subjective" rows="2" required></textarea></label>
-      <label>Objective <textarea name="objective" rows="2" required></textarea></label>
-      <label>Assessment <textarea name="assessment" rows="2" required></textarea></label>
-      <label>Plan <textarea name="plan" rows="2" required></textarea></label>
-      <button class="btn" type="submit">Save Draft</button>
-    </form>
-  </div>
-  <div class="card">
-    <h3>Immutable Addendum (Signed Notes)</h3>
-    <form method="post" th:action="@{/api/records/addendum}" class="form-grid" style="grid-template-columns:1fr;">
-      <label>Signed Record ID <input type="text" name="recordId" required></label>
-      <label>Addendum Text <textarea name="note" rows="4" required></textarea></label>
-      <button class="btn btn-secondary" type="submit">Append Addendum</button>
-    </form>
-  </div>
-</section>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediTrack — Records & Directory</title>
+  <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+  <div th:replace="~{fragments :: topbar('records')}"></div>
+
+  <main class="page-wrap">
+    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+    <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+    <div class="grid-2" id="doctors">
+      <section class="card">
+        <h2>Register Doctor</h2>
+        <form class="stack" th:action="@{/doctors}" method="post">
+          <label>Doctor ID (DOC-NNN)
+            <input type="text" name="doctorId" placeholder="DOC-001" required>
+          </label>
+          <label>Full Name
+            <input type="text" name="fullName" required>
+          </label>
+          <label>Department
+            <select name="specialization">
+              <option>Internal Medicine</option>
+              <option>Cardiology</option>
+              <option>General OPD</option>
+              <option>Pediatrics</option>
+            </select>
+          </label>
+          <label>Phone Number
+            <input type="text" name="phoneNumber" required>
+          </label>
+          <button type="submit" class="btn">Register Doctor</button>
+        </form>
+      </section>
+
+      <section class="card" id="patients">
+        <h2>Register Patient</h2>
+        <form class="stack" th:action="@{/patients}" method="post">
+          <label>Patient ID (TG-YYYY-NNN)
+            <input type="text" name="patientId" placeholder="TG-2026-001" required>
+          </label>
+          <label>Full Name
+            <input type="text" name="fullName" required>
+          </label>
+          <label>Age
+            <input type="number" name="age" min="0" required>
+          </label>
+          <label>Gender
+            <select name="gender">
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+          </label>
+          <label>Phone Number
+            <input type="text" name="phoneNumber" required>
+          </label>
+          <button type="submit" class="btn">Register Patient</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Create Medical Record</h2>
+      <form class="grid-2" th:action="@{/records}" method="post">
+        <label>Record ID (MR-YYYY-DIAG-NNN)
+          <input type="text" name="recordId" placeholder="MR-2026-CAR-001" required>
+        </label>
+        <label>Date (YYYY-MM-DD)
+          <input type="date" name="date" required>
+        </label>
+        <label>Patient ID
+          <input type="text" name="patientId" placeholder="TG-2026-001" required>
+        </label>
+        <label>Doctor ID
+          <input type="text" name="doctorId" placeholder="DOC-001" required>
+        </label>
+        <label>Diagnosis
+          <input type="text" name="diagnosis" required>
+        </label>
+        <label>Treatment
+          <input type="text" name="treatment" required>
+        </label>
+        <button type="submit" class="btn">Save Record</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Registered Doctors</h2>
+      <form class="inline-search" th:action="@{/records}" method="get" style="margin-bottom:0.75rem;">
+        <input type="text" name="doctorSearchId" placeholder="Search Doctor ID (e.g., DOC-001)">
+        <button type="submit" class="btn">Search</button>
+      </form>
+      <p class="muted" th:if="${#lists.isEmpty(doctors)}">No doctors registered yet.</p>
+      <table th:if="${!#lists.isEmpty(doctors)}">
+        <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Phone</th></tr></thead>
+        <tbody>
+          <tr th:each="d : ${doctors}">
+            <td th:text="${d.doctorId}"></td>
+            <td th:text="${d.fullName}"></td>
+            <td th:text="${d.specialization}"></td>
+            <td th:text="${d.phoneNumber}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Medical Records</h2>
+      <p class="muted" th:if="${#lists.isEmpty(records)}">No medical records yet.</p>
+      <table th:if="${!#lists.isEmpty(records)}">
+        <thead><tr><th>ID</th><th>Date</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th>Treatment</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${records}">
+            <td th:text="${r.recordId}"></td>
+            <td th:text="${r.date}"></td>
+            <td th:text="${r.patientId}"></td>
+            <td th:text="${r.doctorId}"></td>
+            <td th:text="${r.diagnosis}"></td>
+            <td th:text="${r.treatment}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
 </html>
