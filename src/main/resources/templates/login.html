@@ -1,20 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MediTrack — Staff Sign In</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" th:href="@{/app.css}">
 </head>
-<body style="align-items:center;justify-content:center;">
-  <div class="card" style="width:380px;max-width:92vw;">
-    <div class="brand">MediTrack</div>
-    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">Sign in with Supabase Auth (MFA `aal2` enforced in production) or use the local-dev profile.</p>
-    <form method="post" th:action="@{/login}" class="form-grid" style="grid-template-columns:1fr;">
-      <label>Email <input type="email" name="username" required></label>
-      <label>Password <input type="password" name="password" required></label>
-      <label>TOTP Code (if MFA enabled) <input type="text" name="totp" inputmode="numeric" maxlength="6"></label>
-      <button class="btn" type="submit">Sign In</button>
+<body>
+  <main class="auth-wrap">
+    <form class="auth-card" th:action="@{/login}" method="post">
+      <div class="brand" style="color:var(--accent);font-size:1.35rem;">MediTrack</div>
+      <p class="muted">Sign in with your staff account. Default local dev: <code>admin@meditrack.local</code> / <code>admin123</code></p>
+
+      <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+
+      <label>Email
+        <input type="email" name="email" th:value="${email ?: 'admin@meditrack.local'}" required>
+      </label>
+
+      <label>Password
+        <input type="password" name="password" placeholder="Enter password" required>
+      </label>
+
+      <label>TOTP Code (if MFA enabled)
+        <input type="text" name="totp" autocomplete="one-time-code" placeholder="Optional">
+      </label>
+
+      <button type="submit" class="btn" style="width:100%;">Sign In</button>
     </form>
-  </div>
+  </main>
 </body>
 </html>
