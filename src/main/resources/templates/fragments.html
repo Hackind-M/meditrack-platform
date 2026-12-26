@@ -3,11 +3,11 @@
 <body>
   <header class="topbar" th:fragment="topbar(active)">
     <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
-      <a class="brand" th:href="@{/records}">MediTrack</a>
+      <a class="brand" th:href="@{/dashboard}">MediTrack</a>
       <nav class="nav-links">
-        <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/records}">Dashboard</a>
-        <a class="nav-link" th:classappend="${active == 'patients'} ? 'active'" th:href="@{/records#patients}">Patients</a>
-        <a class="nav-link" th:classappend="${active == 'doctors'} ? 'active'" th:href="@{/records#doctors}">Doctors</a>
+        <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/dashboard}">Dashboard</a>
+        <a class="nav-link" th:classappend="${active == 'patients'} ? 'active'" th:href="@{/patients}">Patients</a>
+        <a class="nav-link" th:classappend="${active == 'doctors'} ? 'active'" th:href="@{/doctors}">Doctors</a>
         <a class="nav-link" th:classappend="${active == 'records'} ? 'active'" th:href="@{/records}">Medical Records</a>
         <a class="nav-link" th:classappend="${active == 'appointments'} ? 'active'" th:href="@{/appointments}">Appointments</a>
       </nav>
