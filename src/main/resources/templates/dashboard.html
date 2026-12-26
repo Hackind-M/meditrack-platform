@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediTrack — Dashboard</title>
+  <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+  <div th:replace="~{fragments :: topbar('dashboard')}"></div>
+
+  <main class="page-wrap">
+    <div class="grid-2">
+      <section class="card">
+        <h2>Patients</h2>
+        <p style="font-size:2rem;font-weight:800;color:var(--accent);" th:text="${patientCount}">0</p>
+        <p class="muted" style="margin:0.4rem 0 0.9rem;">Registered patients in the system</p>
+        <a class="btn" th:href="@{/patients}">Open Patients</a>
+      </section>
+
+      <section class="card">
+        <h2>Doctors</h2>
+        <p style="font-size:2rem;font-weight:800;color:var(--accent);" th:text="${doctorCount}">0</p>
+        <p class="muted" style="margin:0.4rem 0 0.9rem;">Active doctors across departments</p>
+        <a class="btn" th:href="@{/doctors}">Open Doctors</a>
+      </section>
+
+      <section class="card">
+        <h2>Medical Records</h2>
+        <p style="font-size:2rem;font-weight:800;color:var(--accent);" th:text="${recordCount}">0</p>
+        <p class="muted" style="margin:0.4rem 0 0.9rem;">Recorded diagnoses and treatments</p>
+        <a class="btn" th:href="@{/records}">Open Records</a>
+      </section>
+
+      <section class="card">
+        <h2>Appointments</h2>
+        <p style="font-size:2rem;font-weight:800;color:var(--accent);" th:text="${appointmentCount}">0</p>
+        <p class="muted" style="margin:0.4rem 0 0.9rem;">Total entries in the queue</p>
+        <a class="btn" th:href="@{/appointments}">Open Appointments</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
