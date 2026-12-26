@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediTrack — Patients</title>
+  <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+  <div th:replace="~{fragments :: topbar('patients')}"></div>
+
+  <main class="page-wrap">
+    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+    <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Register Patient</h2>
+        <form class="stack" th:action="@{/patients}" method="post">
+          <label>Patient ID (TG-YYYY-NNN)
+            <input type="text" name="patientId" placeholder="TG-2026-002" required>
+          </label>
+          <label>Full Name
+            <input type="text" name="fullName" required>
+          </label>
+          <label>Age
+            <input type="number" name="age" min="0" required>
+          </label>
+          <label>Gender
+            <select name="gender">
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+          </label>
+          <label>Phone Number
+            <input type="text" name="phoneNumber" required>
+          </label>
+          <button type="submit" class="btn">Register Patient</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Search Patient by ID</h2>
+        <form class="stack" th:action="@{/patients}" method="get">
+          <label>Patient ID
+            <div class="inline-search">
+              <input type="text" name="searchId" placeholder="TG-2026-001">
+              <button type="submit" class="btn">Search</button>
+            </div>
+          </label>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Registered Patients</h2>
+      <p class="muted" th:if="${#lists.isEmpty(patients)}">No patients registered yet.</p>
+      <table th:if="${!#lists.isEmpty(patients)}">
+        <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${patients}">
+            <td th:text="${p.patientId}"></td>
+            <td th:text="${p.fullName}"></td>
+            <td th:text="${p.age}"></td>
+            <td th:text="${p.gender}"></td>
+            <td th:text="${p.phoneNumber}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
